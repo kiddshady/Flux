@@ -1,7 +1,7 @@
 {
   "name": "flux",
   "productName": "Flux",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Flux: mapa interactivo del metabolismo para Química Biológica.",
   "main": "main.cjs",
   "author": "Kidd Shady · Umbrovex Systems <umbrovexsystems@gmail.com>",

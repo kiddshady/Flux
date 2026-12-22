@@ -31,7 +31,7 @@
                anteriores es blanco hardcodeado y no hay forma de taparlo.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-const { app, BrowserWindow, ipcMain, nativeTheme, screen, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, nativeTheme, screen, shell } = require('electron');
 const path = require('path');
 const ipc = require('./src/ipc.cjs');
 const store = require('./src/store.cjs');
@@ -245,7 +245,24 @@ ipcMain.on('win:set-acrilico', (_e, on) => {
   win.setBackgroundColor(on ? CLEAR : bgHex);
 });
 
+/* ── Una sola ventana ────────────────────────────────────────────────────────
+   Dos copias de la app sobre los mismos datos se pisan los guardados, cada una
+   con su foto. La segunda trae a la primera adelante y se va. Solo instalada:
+   en dev, el candado es el mismo que el de la instalada y no dejaría abrir. */
+const unica = !app.isPackaged || app.requestSingleInstanceLock();
+if (!unica) app.quit();
+app.on('second-instance', () => {
+  if (!win || win.isDestroyed()) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+});
+
 app.whenReady().then(async () => {
+  if (!unica) return;
+  // Sin el menú de fábrica: aunque no se ve, su Ctrl+R recarga la ventana y se
+  // lleva lo que esté a medio escribir. En dev queda, con las devtools.
+  if (app.isPackaged) Menu.setApplicationMenu(null);
   ipc.register();
   update.register(() => BrowserWindow.getAllWindows()[0] || null);
   // La ventana nace ya con el material que pide el ajuste, sin cambiar a la vista.
